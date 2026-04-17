@@ -1,0 +1,108 @@
+#########expr.l
+
+
+
+%{
+#include "y.tab.h"
+#include <stdlib.h>
+#include <stdio.h>
+%}
+
+%%
+
+[0-9]+      { yylval = atoi(yytext); return NUMBER; }
+[ \t]       ;
+\n          return 0;
+.           return yytext[0];
+
+%%
+
+int yywrap()
+{
+    return 1;
+}
+
+
+
+#######expr.y
+
+
+%{
+#include <stdio.h>
+#include <stdlib.h>
+
+int yylex();
+void yyerror(char *s);
+%}
+
+%token NUMBER
+
+%left '+' '-'
+%left '*' '/'
+
+%%
+
+E : E '+' E
+  | E '-' E
+  | E '*' E
+  | E '/' E
+  | NUMBER
+  ;
+
+%%
+
+int main()
+{
+    printf("Enter Expression:\n");
+    yyparse();
+    printf("Valid Expression\n");
+    return 0;
+}
+
+void yyerror(char *s)
+{
+    printf("Invalid Expression\n");
+}
+
+
+
+##############execution
+
+
+/*
+================ EXECUTION STEPS =================
+
+Step 1: Install tools (only once)
+sudo apt update
+sudo apt install flex bison gcc
+
+Step 2: Create files
+nano expr.l
+nano expr.y
+
+Step 3: Paste respective code
+
+Step 4: Generate parser
+bison -d expr.y
+OR
+yacc -d expr.y
+
+Step 5: Generate lexer
+flex expr.l
+
+Step 6: Compile
+gcc lex.yy.c y.tab.c -o expr
+
+Step 7: Run
+./expr
+
+Step 8: Input example
+2+3*4
+
+Step 9: Output
+Valid Expression
+
+If wrong input → Invalid Expression
+
+=================================================
+*/
